@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Eye Care Blur Reminder",
-  "version": "1.0",
+  "version": "1.1",
   "permissions": ["alarms", "storage", "tabs"],
   "action": {
     "default_popup": "popup.html"
