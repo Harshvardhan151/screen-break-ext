@@ -1,11 +1,21 @@
 <!DOCTYPE html>
 <html>
-<body style="width: 200px; font-family: sans-serif; padding: 10px;">
+<body style="width: 220px; font-family: sans-serif; padding: 10px;">
   <label>Interval (minutes):</label>
   <input id="interval" type="number" value="20" min="1" style="width: 100%; margin-bottom: 8px;">
+
   <label>Blur Duration (seconds):</label>
   <input id="duration" type="number" value="20" min="1" style="width: 100%; margin-bottom: 10px;">
-  <button id="save" style="width: 100%;">Save & Start</button>
+
+  <button id="save" style="width: 100%; margin-bottom: 12px;">Save & Start</button>
+
+  <hr style="margin-bottom: 12px;">
+
+  <label>Pause Duration (minutes):</label>
+  <input id="pauseDuration" type="number" value="30" min="1" style="width: 100%; margin-bottom: 8px;">
+  <button id="pauseBtn" style="width: 100%;">Pause Extension</button>
+  <p id="status" style="font-size: 12px; color: #555; margin-top: 8px;"></p>
+
   <script src="popup.js"></script>
 </body>
 </html>
