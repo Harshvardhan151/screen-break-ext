@@ -1,14 +1,20 @@
-const statusEl = document.getElementById("status");
+const statusBadge = document.getElementById("statusBadge");
+const statusText = document.getElementById("statusText");
 const pauseBtn = document.getElementById("pauseBtn");
+const saveBtn = document.getElementById("save");
 
 function updatePauseUI(pausedUntil) {
   if (pausedUntil && pausedUntil > Date.now()) {
     const minsLeft = Math.ceil((pausedUntil - Date.now()) / 60000);
-    statusEl.textContent = `Paused (${minsLeft} min remaining)`;
+    statusText.textContent = `Paused · ${minsLeft}m`;
+    statusBadge.classList.add("paused");
     pauseBtn.textContent = "Resume Now";
+    pauseBtn.classList.add("resume");
   } else {
-    statusEl.textContent = "Active";
-    pauseBtn.textContent = "Pause Extension";
+    statusText.textContent = "Active";
+    statusBadge.classList.remove("paused");
+    pauseBtn.textContent = "Pause";
+    pauseBtn.classList.remove("resume");
   }
 }
 
@@ -21,14 +27,16 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-document.getElementById("save").addEventListener("click", () => {
+saveBtn.addEventListener("click", () => {
   const interval = parseFloat(document.getElementById("interval").value) || 20;
   const duration = parseInt(document.getElementById("duration").value, 10) || 20;
 
   chrome.storage.local.set({ interval, duration, pausedUntil: null }, () => {
     chrome.alarms.clearAll(() => {
       chrome.alarms.create("eyeBreak", { periodInMinutes: interval });
-      window.close();
+      updatePauseUI(null);
+      saveBtn.textContent = "Saved!";
+      setTimeout(() => window.close(), 450);
     });
   });
 });

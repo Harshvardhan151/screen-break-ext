@@ -1,20 +1,205 @@
 <!DOCTYPE html>
-<html>
-<body style="width: 220px; font-family: sans-serif; padding: 10px;">
-  <label>Interval (minutes):</label>
-  <input id="interval" type="number" value="20" min="1" style="width: 100%; margin-bottom: 8px;">
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  <label>Blur Duration (seconds):</label>
-  <input id="duration" type="number" value="20" min="1" style="width: 100%; margin-bottom: 10px;">
+    body {
+      width: 280px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #18181b;
+      color: #f4f4f5;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  <button id="save" style="width: 100%; margin-bottom: 12px;">Save & Start</button>
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #27272a;
+    }
 
-  <hr style="margin-bottom: 12px;">
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-  <label>Pause Duration (minutes):</label>
-  <input id="pauseDuration" type="number" value="30" min="1" style="width: 100%; margin-bottom: 8px;">
-  <button id="pauseBtn" style="width: 100%;">Pause Extension</button>
-  <p id="status" style="font-size: 12px; color: #555; margin-top: 8px;"></p>
+    .brand img {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+    }
+
+    .brand h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f4f4f5;
+      letter-spacing: -0.01em;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: rgba(74, 168, 159, 0.14);
+      color: #5ec2b7;
+      border: 1px solid rgba(74, 168, 159, 0.3);
+    }
+
+    .status-badge.paused {
+      background-color: rgba(129, 140, 248, 0.14);
+      color: #a5b4fc;
+      border-color: rgba(129, 140, 248, 0.3);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .section {
+      margin-bottom: 14px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+      padding-top: 14px;
+      border-top: 1px solid #27272a;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #a1a1aa;
+      margin-bottom: 5px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      background-color: #27272a;
+      color: #f4f4f5;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="number"]:focus {
+      border-color: #4aa89f;
+      box-shadow: 0 0 0 2px rgba(74, 168, 159, 0.22);
+    }
+
+    button {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: #368f87;
+      color: #ffffff;
+      border: 1px solid #368f87;
+    }
+
+    .btn-primary:hover {
+      background-color: #2c7871;
+      border-color: #2c7871;
+    }
+
+    .pause-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pause-row input {
+      width: 76px;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary {
+      background-color: #27272a;
+      color: #e4e4e7;
+      border: 1px solid #3f3f46;
+    }
+
+    .btn-secondary:hover {
+      background-color: #3f3f46;
+    }
+
+    .btn-secondary.resume {
+      background-color: rgba(74, 168, 159, 0.15);
+      color: #5ec2b7;
+      border-color: rgba(74, 168, 159, 0.4);
+    }
+
+    .btn-secondary.resume:hover {
+      background-color: rgba(74, 168, 159, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <img src="icon.png" alt="Icon">
+      <h1>Screen Break</h1>
+    </div>
+    <div id="statusBadge" class="status-badge">
+      <span class="dot"></span>
+      <span id="statusText">Active</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="grid">
+      <div>
+        <label for="interval">Interval (min)</label>
+        <input id="interval" type="number" value="20" min="1">
+      </div>
+      <div>
+        <label for="duration">Blur (sec)</label>
+        <input id="duration" type="number" value="20" min="1">
+      </div>
+    </div>
+    <button id="save" class="btn-primary">Save Settings</button>
+  </div>
+
+  <div class="section">
+    <label for="pauseDuration">Pause for (minutes)</label>
+    <div class="pause-row">
+      <input id="pauseDuration" type="number" value="30" min="1">
+      <button id="pauseBtn" class="btn-secondary">Pause</button>
+    </div>
+  </div>
 
   <script src="popup.js"></script>
 </body>
